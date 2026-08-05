@@ -24,6 +24,27 @@ tmux is the standard terminal multiplexer for all AI coding workflows. Claude Co
 - Pane resize: `Alt + Arrow Keys` (no prefix needed)
 - Reload config: `PREFIX + r`
 
+### Status Bar
+
+A hand-rolled solarized powerline bar, defined entirely in `tmux/tmux.conf.symlink` (no plugin manager, no TPM).
+
+| Side | Contents |
+|---|---|
+| Left | session name → current directory (`#{b:pane_current_path}`) → git branch |
+| Right | red `prefix on` indicator (only while `Ctrl-a` is held pending) → hostname |
+| Windows | active window is a yellow tab with powerline arrows; inactive are muted |
+
+The prefix indicator uses `#{?client_prefix,...}` and only renders after you press `Ctrl-a`. The separator glyphs are U+E0B2/U+E0B3 and require a Nerd Font in the terminal.
+
+**Gotcha — the bar is global server state.** `status-left`, `status-right`, and `window-status-*` are set with `set -g`, which applies to the whole tmux *server*, not one session. Any tool running inside any pane can overwrite them for every session at once, and the change persists until the server restarts or the config is re-sourced. `vim-airline` + `tmuxline.vim` did exactly this on every vim startup — see [lessons-learned.md](../reference/lessons-learned.md#vim-airline-silently-clobbers-the-tmux-status-bar). Do not re-add `tmuxline.vim` to `vim/vimrc.symlink`.
+
+**Diagnosing a wrong-looking bar**: compare the live server against the file on disk. If they differ, something rewrote it at runtime — re-source with `PREFIX + r` (or `tmux source-file ~/.tmux.conf`) rather than restarting the server, which would kill running agents.
+
+```sh
+tmux show-options -g status-right   # live server
+sed -n '105p' ~/.tmux.conf          # what it should be
+```
+
 ## Interfaces, APIs, and Contracts
 
 ### Shell Functions

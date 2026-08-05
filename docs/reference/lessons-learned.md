@@ -19,6 +19,13 @@
 **Files**: `tmux/tmux.conf`, `tmux/aliases.zsh`, `tmux/install.sh`.
 **Rule**: Prefer widely-adopted tools over niche alternatives when the standard tool meets the requirements.
 
+## vim-airline Silently Clobbers the tmux Status Bar
+
+**Problem**: The powerline status bar (git branch on the left, red `prefix on` indicator on the right) kept reverting to a plain date/time + hostname bar. Nothing in `tmux/` had changed and oh-my-zsh was not involved.
+**Cause**: `edkolev/tmuxline.vim` was declared in `vim/vimrc.symlink`. vim-airline auto-loads its tmuxline extension whenever `$TMUX` is set, and on every vim startup it shelled out to `tmux source` with `set -g status-left/status-right/window-status-*`. Because those are **global, server-wide** options, one vim launch in any pane rewrote the bar for every session — and it stayed rewritten until the server restarted. With `git config core.editor = vim`, every `git commit`/`git rebase -i` inside tmux re-triggered it, so it appeared to "revert constantly".
+**Fix**: Removed the `tmuxline.vim` plugin declaration and set `let g:airline#extensions#tmuxline#enabled = 0` in `vim/vimrc.symlink`. `tmux/tmux.conf.symlink` now also explicitly sets every option tmuxline used to touch, so `PREFIX + r` fully restores the bar.
+**Rule**: Anything that runs inside tmux can mutate the tmux server's global options. When a config "reverts by itself", check for tools that write config at runtime — not just installers that overwrite files. Diagnose with `tmux show-options -g` on the live server and compare against the file on disk.
+
 ## Claude Code Permission Modes
 
 **History**: Switched between `--auto` mode and `--dangerously-skip-permissions` over several commits.

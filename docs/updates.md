@@ -45,6 +45,14 @@ Added a `bin/c` shortcut that mirrors `bin/a` and launches Codex with approvals 
 - Added: `bin/c`
 - Updated: `AGENTS.md`, `docs/modules/ai-coding.md`
 
+## 2026-08-05 — Stop vim-airline from overwriting the tmux status bar
+
+The powerline status bar kept reverting to a plain date/time + hostname bar. Root cause was `edkolev/tmuxline.vim`: vim-airline auto-loaded its tmuxline extension whenever `$TMUX` was set and ran `tmux source` with `set -g status-*` on every vim startup, rewriting the bar server-wide. `git config core.editor = vim` made this fire on nearly every commit.
+
+- Updated: `vim/vimrc.symlink` — removed the `tmuxline.vim` plugin, added `g:airline#extensions#tmuxline#enabled = 0`
+- Updated: `tmux/tmux.conf.symlink` — explicitly set every option tmuxline used to clobber so `PREFIX + r` fully restores the bar
+- Updated: `docs/modules/tmux.md` (new Status Bar section), `docs/reference/lessons-learned.md`
+
 ## Maintenance & Accretion
 
 Add a dated entry here whenever documentation is created, updated, or when a gap is identified. Each entry should describe what changed and why.
