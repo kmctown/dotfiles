@@ -113,6 +113,17 @@ set -g window-status-format '#[fg=colour10,bg=colour0] #I  #W '
 # Window separator
 set -g window-status-separator ''
 
+# Explicitly own every option tmuxline.vim used to clobber, so a reload
+# (PREFIX + r) fully restores the bar on a long-lived server instead of
+# leaving stale overrides behind.
+set -g status-justify left
+set -g status-left-style default
+set -g status-right-style default
+set -g message-style 'fg=colour15,bg=colour8'
+set -g message-command-style 'fg=colour15,bg=colour8'
+setw -g window-status-style 'fg=colour10,bg=colour0'
+setw -g window-status-activity-style 'fg=colour11,bg=colour0'
+
 # Automatically renumber windows when one is closed
 set -g renumber-windows on
 
@@ -120,3 +131,6 @@ set -g renumber-windows on
 
 # [ PREFIX + r ] Reload tmux config
 bind r source-file ~/.tmux.conf \; display "tmux configs reloaded"
+
+# NTM Dashboard Overlay (added by 'ntm bind --overlay')
+bind-key -n F12 display-popup -E -w 95% -h 95% "NTM_POPUP=1 ntm dashboard --popup #{session_name}"

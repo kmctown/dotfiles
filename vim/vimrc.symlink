@@ -17,7 +17,9 @@ Plugin 'VundleVim/Vundle.vim'
 " Statusbar
 Plugin 'vim-airline/vim-airline'
 Plugin 'vim-airline/vim-airline-themes'
-Plugin 'edkolev/tmuxline.vim'
+" NOTE: edkolev/tmuxline.vim is deliberately NOT installed. On every vim
+" startup inside tmux it ran `tmux source` with `set -g status-*`, clobbering
+" the powerline status bar defined in tmux/tmux.conf.symlink server-wide.
 
 " Python
 Plugin 'davidhalter/jedi-vim'
@@ -88,6 +90,11 @@ set termencoding=utf-8
 """"""""""""""""""""""""""""""
 let g:airline_theme = 'solarized'
 let g:airline_powerline_fonts = 1
+
+" Never let airline push a theme into tmux. The tmux status bar is owned by
+" tmux/tmux.conf.symlink; airline's tmuxline extension would overwrite
+" status-left/status-right/window-status-* globally on the whole tmux server.
+let g:airline#extensions#tmuxline#enabled = 0
 
 
 """""""""""""""""""""""""""""
