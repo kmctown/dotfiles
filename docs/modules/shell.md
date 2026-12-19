@@ -13,9 +13,9 @@ Zsh setup with oh-my-zsh, auto-loaded topic configs, and a convention-based load
 | `zsh/zshrc.symlink` | Entry point (`~/.zshrc`). Discovers and loads all `*.zsh` files. |
 | `zsh/config.zsh` | History (10000 lines, shared, timestamped), terminal options, keybindings |
 | `zsh/aliases.zsh` | `reload!` (re-source zshrc), `cls`, Terraform alias |
-| `zsh/completion.zsh` | Case-insensitive matching, pending tab insertion |
-| `zsh/fpath.zsh` | Function path for `functions/` directory |
-| `oh-my-zsh/index.zsh` | oh-my-zsh bootstrap: agnoster theme, plugins (docker, git, z) |
+| `zsh/completion.zsh` | Bidirectional case-insensitive, partial-word, and substring matching; interactive menu select; pending tab insertion |
+| `zsh/fpath.zsh` | Function path for topic directories (sourced before `oh-my-zsh` / `compinit`) |
+| `oh-my-zsh/index.zsh` | oh-my-zsh bootstrap: agnoster theme, plugins (docker, git, yarn, z), and `z` Tab-widget guard |
 | `system/env.zsh` | `EDITOR='cursor'` |
 | `ntm/completion.zsh` | Guarded NTM shell integration |
 | `system/aliases.zsh` | `ls` with color, `caf` (caffeinate) |
@@ -25,12 +25,13 @@ Zsh setup with oh-my-zsh, auto-loaded topic configs, and a convention-based load
 ```
 ~/.zshrc (zsh/zshrc.symlink)
   1. Source ~/.localrc (private env vars)
-  2. Glob all **/*.zsh from $DOTFILES
+  2. Glob all **/*.zsh from $DOTFILES (deduplicate config_files and fpath)
   3. Source */path.zsh first  → homebrew, go, cargo, system PATH
-  4. Source */*.zsh (except path/completion)  → aliases, config, env, oh-my-zsh
-  5. compinit  → initialize autocomplete
-  6. Source */completion.zsh  → git, ruby, zsh completions
-  7. Post-init: mise, bun, LM Studio, dcg check
+  4. Source */fpath.zsh (+ optional ~/.grok/completions/zsh)  → populate fpath before compinit
+  5. Source remaining */*.zsh  → aliases, config, env, oh-my-zsh (runs compinit once)
+  6. Fallback compinit -i  → only if oh-my-zsh did not already define compdef
+  7. Source */completion.zsh  → git, ntm, ruby, zsh completions
+  8. Post-init: mise, rbenv, bun, LM Studio, dcg check, grok PATH
 ```
 
 ### Oh-My-Zsh

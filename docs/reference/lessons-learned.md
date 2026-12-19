@@ -38,6 +38,13 @@
 **Fix**: Added a zshrc check that warns on shell startup if the DCG hook is missing from `~/.claude/settings.json`.
 **Pattern**: Validate external tool integrations at shell startup when they're critical to workflow safety.
 
+## Multiple `compinit` Calls and `complete_aliases` Break Zsh Completion
+
+**Problem**: Tab completion silently failed in several common situations: `ntm`/`rnt`/`grok` had no completions, `cp ~/foo <Tab>` (and any command with a space after a `/...` or `~...` path) did nothing, `z <Tab>` errored with `zsh: command not found: _zshz`, aliases like `gco`/`d`/`gs` got wrong or missing completions, and uppercase/substring completion stopped working.
+**Cause**: Five issues stacked together: (1) `compinit` ran three times — in `oh-my-zsh.sh` before `fpath.zsh`, again in `zsh/zshrc.symlink`, and a third time via `compinit -C` appended by the grok installer, which wiped `compdef` entries from `*/completion.zsh`; (2) upstream `oh-my-zsh` `plugins/z` bound `^I` globally to `_zshz_zle_completion_widget` and returned early after any `/... ` or `~... ` token without checking if the command was `z`; (3) `setopt complete_aliases` in `zsh/config.zsh` prevented aliases from expanding during completion (and triggered `z`'s broken `compdef _zshz` fallback); (4) `docker/aliases.zsh` included `$*` inside zsh aliases; (5) `zsh/completion.zsh` overwrote Oh My Zsh's `matcher-list` with `'m:{a-z}={A-Z}'`.
+**Fix**: Load `*/fpath.zsh` and extra completion dirs before `oh-my-zsh`, run `compinit` only once, guard `_zshz_zle_completion_widget` in `oh-my-zsh/index.zsh`, drop `setopt complete_aliases`, fix `docker/aliases.zsh`, and align `zsh/completion.zsh` with Oh My Zsh's `matcher-list`.
+**Rule**: Run `compinit` once per shell startup, only after `fpath` is complete, and before any dynamic `compdef` registrations. When an external installer appends `compinit` to `~/.zshrc`, move its `fpath` entry above `oh-my-zsh` and remove the extra `compinit`.
+
 ## Maintenance & Accretion
 
 Add entries here when something breaks unexpectedly, when a migration happens, or when a pattern that seemed right turns out to be wrong. Each entry should have: problem, fix, and a forward-looking rule.
