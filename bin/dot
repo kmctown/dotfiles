@@ -63,7 +63,7 @@ echo "› brew update"
 brew update
 
 echo "› brew upgrade"
-brew upgrade
+brew upgrade --no-ask
 
 # Install from Brewfile
 echo "› brew bundle"
