@@ -16,6 +16,7 @@ First-class support for AI-assisted development using Claude Code, Codex, tmux s
 | Beads (bd) | `agents/Brewfile` | Agent memory / task tracking |
 | NTM | `ntm/completion.zsh` (shell integration) | Named tmux manager for agent orchestration |
 | DCG | `zsh/zshrc.symlink` (hook check) | Destructive command guard |
+| Agent plugins | `bin/update-agent-plugins`, `agents/install.sh` | Installs and auto-updates `compound-engineering` across Antigravity, Codex, and Claude Code via LaunchAgent every 6 hours |
 
 ### Workflows
 
@@ -60,6 +61,7 @@ Installed via `brew bundle --file=~/.dotfiles/agents/Brewfile`:
 | `codex` | alias | `codex` |
 | `ai-cli` | function | tmux session (Claude + Codex or Claude-only) |
 | `ai-swarm` | function | tmux 2x2 multi-agent workspace |
+| `update-agent-plugins` | bin script | Check and update `compound-engineering` across Antigravity, Codex, and Claude Code (`--force` to reinstall) |
 
 ## Design Patterns and Conventions Used Here
 

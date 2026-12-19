@@ -53,6 +53,25 @@ The powerline status bar kept reverting to a plain date/time + hostname bar. Roo
 - Updated: `tmux/tmux.conf.symlink` — explicitly set every option tmuxline used to clobber so `PREFIX + r` fully restores the bar
 - Updated: `docs/modules/tmux.md` (new Status Bar section), `docs/reference/lessons-learned.md`
 
+## 2026-12-19 — Fix shell Tab autocompletion conflicts
+
+Fixed five stacked issues that broke or degraded zsh Tab completion across machines:
+
+- Updated `zsh/zshrc.symlink` — deduplicate `fpath`, load `*/fpath.zsh` and `~/.grok/completions/zsh` before `oh-my-zsh` runs `compinit`, guard the fallback `compinit -i` behind `(( $+functions[compdef] ))`, and remove the trailing `compinit -C` from the grok installer block that wiped `compdef` entries from `*/completion.zsh` (such as `ntm` and its aliases). Fixed hardcoded `/Users/istream/.bun/_bun` to use `$HOME`.
+- Updated `oh-my-zsh/index.zsh` — guard `_zshz_zle_completion_widget` so the upstream `z` plugin's trailing-space `/~` early return applies only to `z` instead of swallowing Tab for all commands (`cp`, `ls`, `cat`, etc.).
+- Updated `zsh/config.zsh` — removed `setopt complete_aliases` so aliases (`gs`, `gco`, `d`, `ll`, `z`, etc.) expand before completion lookup and inherit their target command's completions.
+- Updated `docker/aliases.zsh` — removed bogus `$*` from `d` and `d-c` aliases so alias-expanded completion works cleanly.
+- Updated `zsh/completion.zsh` — restored bidirectional case-insensitive, partial-word, and substring `matcher-list` plus `menu select` instead of overwriting Oh My Zsh's matcher with `'m:{a-z}={A-Z}'`.
+- Updated: `docs/modules/shell.md`, `docs/reference/lessons-learned.md`
+
+## 2026-12-19 — Auto-update Compound Engineering across all AI harnesses
+
+Added a canonical dotfiles updater and macOS LaunchAgent so `compound-engineering` installs and stays on the latest upstream version across Antigravity, Codex, and Claude Code:
+
+- Added `bin/update-agent-plugins` — checks upstream `HEAD` SHA once via `git ls-remote` (fast, offline-safe) and runs each installed harness's native plugin update command only when upstream changes
+- Added `agents/install.sh` — runs `update-agent-plugins` and installs an idempotent per-user LaunchAgent (`com.dotfiles.agent-plugin-updater`, every 6 hours) logging to `~/Library/Logs/agent-plugin-updater.log`
+- Updated: `docs/modules/ai-coding.md`
+
 ## Maintenance & Accretion
 
 Add a dated entry here whenever documentation is created, updated, or when a gap is identified. Each entry should describe what changed and why.

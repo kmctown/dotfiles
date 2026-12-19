@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+#
+# update-agent-plugins — install and keep Compound Engineering up to date
+# across every installed AI coding harness (Antigravity, Codex, Claude Code).
+# Checks upstream HEAD SHA once via `git ls-remote` so runs are fast,
+# offline-safe, and only invoke each harness's installer when upstream moves.
+#
+# Usage: update-agent-plugins [--force]
+
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+
+force=0
+if [ "${1:-}" = "--force" ]; then
+  force=1
+fi
+
+REPO_SLUG="EveryInc/compound-engineering-plugin"
+REPO_URL="https://github.com/${REPO_SLUG}"
+MARKETPLACE_NAME="compound-engineering-plugin"
+PLUGIN_NAME="compound-engineering"
+
+ts() {
+  date '+%Y-%m-%d %H:%M:%S'
+}
+
+resolve_bin() {
+  local preferred="$1"
+  local name="$2"
+  if [ -n "$preferred" ] && [ -x "$preferred" ]; then
+    printf '%s\n' "$preferred"
+  elif command -v "$name" >/dev/null 2>&1; then
+    command -v "$name"
+  fi
+}
+
+git_head() {
+  local dir="$1"
+  if [ -d "$dir/.git" ]; then
+    git -C "$dir" rev-parse HEAD 2>/dev/null || true
+  fi
+}
+
+REMOTE_SHA="$(git ls-remote "${REPO_URL}.git" HEAD 2>/dev/null | awk 'NR==1 {print $1}' || true)"
+if [ -z "$REMOTE_SHA" ]; then
+  echo "[$(ts)] skipped: unable to reach ${REPO_URL}"
+  exit 0
+fi
+
+status=0
+
+update_antigravity() {
+  local bin dir local_sha
+  bin="$(resolve_bin "$HOME/.local/bin/agy" agy)"
+  [ -n "$bin" ] || return 0
+
+  dir="$HOME/.gemini/config/plugins/${PLUGIN_NAME}"
+  local_sha="$(git_head "$dir")"
+
+  if [ "$force" -eq 0 ] && [ -d "$dir" ] && [ -n "$local_sha" ] && [ "$local_sha" = "$REMOTE_SHA" ]; then
+    echo "[$(ts)] agy/${PLUGIN_NAME}: up to date (${local_sha:0:7})"
+    return 0
+  fi
+
+  echo "[$(ts)] agy/${PLUGIN_NAME}: updating (${local_sha:+${local_sha:0:7} -> }${REMOTE_SHA:0:7})"
+  "$bin" plugin install "$REPO_URL"
+}
+
+update_codex() {
+  local bin mp_dir cache_dir local_sha
+  bin="$(resolve_bin "/opt/homebrew/bin/codex" codex)"
+  [ -n "$bin" ] || return 0
+
+  mp_dir="$HOME/.codex/.tmp/marketplaces/${MARKETPLACE_NAME}"
+  cache_dir="$HOME/.codex/plugins/cache/${MARKETPLACE_NAME}/${PLUGIN_NAME}"
+  local_sha="$(git_head "$mp_dir")"
+
+  if [ "$force" -eq 0 ] && [ -d "$cache_dir" ] && [ -n "$local_sha" ] && [ "$local_sha" = "$REMOTE_SHA" ]; then
+    echo "[$(ts)] codex/${PLUGIN_NAME}: up to date (${local_sha:0:7})"
+    return 0
+  fi
+
+  echo "[$(ts)] codex/${PLUGIN_NAME}: updating (${local_sha:+${local_sha:0:7} -> }${REMOTE_SHA:0:7})"
+  if [ ! -d "$mp_dir" ]; then
+    "$bin" plugin marketplace add "${REPO_URL}.git"
+  else
+    "$bin" plugin marketplace upgrade "$MARKETPLACE_NAME"
+  fi
+  "$bin" plugin add "${PLUGIN_NAME}@${MARKETPLACE_NAME}"
+}
+
+update_claude() {
+  local bin mp_dir cache_dir local_sha
+  bin="$(resolve_bin "$HOME/.local/bin/claude" claude)"
+  [ -n "$bin" ] || return 0
+
+  mp_dir="$HOME/.claude/plugins/marketplaces/${MARKETPLACE_NAME}"
+  cache_dir="$HOME/.claude/plugins/cache/${MARKETPLACE_NAME}/${PLUGIN_NAME}"
+  local_sha="$(git_head "$mp_dir")"
+
+  if [ "$force" -eq 0 ] && [ -d "$cache_dir" ] && [ -n "$local_sha" ] && [ "$local_sha" = "$REMOTE_SHA" ]; then
+    echo "[$(ts)] claude/${PLUGIN_NAME}: up to date (${local_sha:0:7})"
+    return 0
+  fi
+
+  echo "[$(ts)] claude/${PLUGIN_NAME}: updating (${local_sha:+${local_sha:0:7} -> }${REMOTE_SHA:0:7})"
+  if [ ! -d "$mp_dir" ]; then
+    "$bin" plugin marketplace add "$REPO_SLUG"
+    "$bin" plugin install "${PLUGIN_NAME}@${MARKETPLACE_NAME}"
+  else
+    "$bin" plugin marketplace update "$MARKETPLACE_NAME"
+    "$bin" plugin update "${PLUGIN_NAME}@${MARKETPLACE_NAME}"
+  fi
+}
+
+update_antigravity || status=1
+update_codex || status=1
+update_claude || status=1
+
+exit "$status"
