@@ -40,7 +40,56 @@ if [ -x "$HOME/.local/bin/agy" ] || command -v agy >/dev/null 2>&1; then
   fi
 fi
 
-# 3. Install/update Compound Engineering across installed harnesses + LaunchAgent
+# 3. Sync declared public plugin & skill registries (pointers only, no skill files)
+REGISTRY="$DOTFILES_DIR/agents/plugins.json"
+
+# 3a. Claude Code public marketplaces & plugins (only install missing entries)
+CLAUDE_BIN=""
+if [ -x "$HOME/.local/bin/claude" ]; then
+  CLAUDE_BIN="$HOME/.local/bin/claude"
+elif command -v claude >/dev/null 2>&1; then
+  CLAUDE_BIN="$(command -v claude)"
+fi
+
+if [ -n "$CLAUDE_BIN" ] && [ -f "$REGISTRY" ] && command -v jq >/dev/null 2>&1; then
+  CLAUDE_MP_FILE="$HOME/.claude/plugins/known_marketplaces.json"
+  CLAUDE_INSTALLED_FILE="$HOME/.claude/plugins/installed_plugins.json"
+
+  jq -r '.claude.marketplaces | to_entries[] | "\(.key)\t\(.value)"' "$REGISTRY" | while IFS=$'\t' read -r mp_name mp_repo; do
+    if [ ! -f "$CLAUDE_MP_FILE" ] || ! jq -e --arg k "$mp_name" 'has($k)' "$CLAUDE_MP_FILE" >/dev/null 2>&1; then
+      "$CLAUDE_BIN" plugin marketplace add "$mp_repo" || true
+    fi
+  done
+
+  jq -r '.claude.plugins[]' "$REGISTRY" | while IFS= read -r plugin_id; do
+    if [ ! -f "$CLAUDE_INSTALLED_FILE" ] || ! jq -e --arg k "$plugin_id" '.plugins | has($k)' "$CLAUDE_INSTALLED_FILE" >/dev/null 2>&1; then
+      "$CLAUDE_BIN" plugin install "$plugin_id" || true
+    fi
+  done
+fi
+
+# 3b. Codex public marketplaces (only add missing entries)
+CODEX_BIN=""
+if [ -x "/opt/homebrew/bin/codex" ]; then
+  CODEX_BIN="/opt/homebrew/bin/codex"
+elif command -v codex >/dev/null 2>&1; then
+  CODEX_BIN="$(command -v codex)"
+fi
+
+if [ -n "$CODEX_BIN" ] && [ -f "$REGISTRY" ] && command -v jq >/dev/null 2>&1; then
+  jq -r '.codex.marketplaces | to_entries[] | "\(.key)\t\(.value)"' "$REGISTRY" | while IFS=$'\t' read -r mp_name mp_url; do
+    if [ ! -d "$HOME/.codex/.tmp/marketplaces/$mp_name" ]; then
+      "$CODEX_BIN" plugin marketplace add "$mp_url" || true
+    fi
+  done
+fi
+
+# 3c. Embedded CLI skills (e.g. basecamp)
+if command -v basecamp >/dev/null 2>&1 && [ ! -d "$HOME/.agents/skills/basecamp" ]; then
+  basecamp skill install || true
+fi
+
+# 4. Install/update Compound Engineering across installed harnesses + LaunchAgent
 if [ -x "$HOME/.local/bin/agy" ] || command -v agy >/dev/null 2>&1 || \
    [ -x "/opt/homebrew/bin/codex" ] || command -v codex >/dev/null 2>&1 || \
    [ -x "$HOME/.local/bin/claude" ] || command -v claude >/dev/null 2>&1; then
@@ -113,7 +162,7 @@ EOF
   fi
 fi
 
-# 4. Install mcp-agent-mail LaunchAgent on fresh macOS machines when `am` exists
+# 5. Install mcp-agent-mail LaunchAgent on fresh macOS machines when `am` exists
 if [ "$(uname -s)" = "Darwin" ]; then
   AM_BIN=""
   if [ -x "$HOME/.local/bin/am" ]; then

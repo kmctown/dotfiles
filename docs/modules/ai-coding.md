@@ -16,7 +16,7 @@ First-class support for AI-assisted development using Claude Code, Codex, tmux s
 | Beads (bd) | `agents/Brewfile` | Agent memory / task tracking |
 | NTM | `ntm/completion.zsh` (shell integration) | Named tmux manager for agent orchestration |
 | DCG | `zsh/zshrc.symlink` (hook check) | Destructive command guard |
-| Agent plugins | `bin/update-agent-plugins`, `agents/install.sh` | Installs and auto-updates `compound-engineering` across Antigravity, Codex, and Claude Code via LaunchAgent every 6 hours |
+| Agent plugins & registry | `agents/plugins.json`, `bin/update-agent-plugins`, `agents/install.sh` | Declarative registry of public plugins/skill sources (no skill files stored) plus 6-hour `compound-engineering` auto-updater across Antigravity, Codex, and Claude Code |
 | Agent defaults & services | `agents/install.sh`, `agents/ccstatusline.json`, `agents/agy-*.defaults.json` | Links `ccstatusline`, seeds fresh-machine Antigravity settings/MCP, installs `mcp-agent-mail` LaunchAgent when `am` is present |
 | Session log maintenance | `bin/ai-session-bounded-run`, `bin/ai-session-logrotate` | Process-group timeout wrapper and zstd size-based rotation for `cass` / `cass-memory` logs |
 

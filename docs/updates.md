@@ -84,6 +84,13 @@ Reconciled portable daily tools, runtimes, and editor/harness defaults into dotf
 - Removed stale `functions/_brew` (shadowed Homebrew's `_brew`) and broken `git/completion.zsh`
 - Updated `docs/modules/shell.md`, `docs/modules/cmux.md`, `docs/modules/ai-coding.md`
 
+## 2026-12-19 — Add declarative public plugin and skill registry
+
+Added `agents/plugins.json` as a manifest-only registry of public plugins and skill sources (no actual skill files or private repos stored in dotfiles), and wired `agents/install.sh` to idempotently install any missing public Claude/Codex marketplaces, Claude plugins, and embedded CLI skills on fresh machines.
+
+- Added `agents/plugins.json`
+- Updated `agents/install.sh`, `docs/modules/ai-coding.md`
+
 ## Maintenance & Accretion
 
 Add a dated entry here whenever documentation is created, updated, or when a gap is identified. Each entry should describe what changed and why.
