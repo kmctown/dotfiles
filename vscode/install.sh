@@ -1,30 +1,31 @@
-#!/bin/bash	
+#!/usr/bin/env bash
+#
+# Install VS Code extensions idempotently when the `code` CLI is available.
 
-if test $(which brew)	
-then	
-  echo "Installing vscode..."	
+set -euo pipefail
 
-  brew install --cask visual-studio-code	
+if ! command -v code >/dev/null 2>&1; then
+  exit 0
+fi
 
-  echo "Installing vscode extensions..."	
+installed="$(code --list-extensions 2>/dev/null || true)"
 
-  # Run `code --list-extensions` to check current extensions	
-  declare -a CODE_EXTENSIONS=(	
-    TsumiNa.Seti-theme	
-    donjayamanne.githistory	
-    esbenp.prettier-vscode	
-    GitHub.vscode-pull-request-github	
-    jpoissonnier.vscode-styled-components	
-    ms-python.python	
-    ms-vscode.atom-keybindings	
-    qinjia.seti-icons	
-    sensourceinc.vscode-sql-beautify	
-    vscodevim.vim	
-  )	
+# Run `code --list-extensions` to check current extensions
+CODE_EXTENSIONS=(
+  TsumiNa.Seti-theme
+  donjayamanne.githistory
+  esbenp.prettier-vscode
+  github.vscode-github-actions
+  GitHub.vscode-pull-request-github
+  ms-python.python
+  ms-vscode.atom-keybindings
+  qinjia.seti-icons
+  sensourceinc.vscode-sql-beautify
+  vscodevim.vim
+)
 
-  for ext in ${CODE_EXTENSIONS[@]}; do	
-     code --install-extension $ext	
-  done	
-fi	
-
-exit 0
+for ext in "${CODE_EXTENSIONS[@]}"; do
+  if ! printf '%s\n' "$installed" | grep -qi "^${ext}$"; then
+    code --install-extension "$ext" || true
+  fi
+done

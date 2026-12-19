@@ -2,7 +2,7 @@
 
 ## Purpose
 
-cmux is the primary terminal multiplexer, replacing zellij. It's a native macOS app built on libghostty, purpose-built for running multiple AI coding agents simultaneously with sidebar metadata, notifications, and a socket API.
+cmux is the native macOS terminal emulator (built on libghostty) used to host `tmux` sessions, with sidebar metadata, notifications, and an embedded browser. Multiplexing layouts (`ai-cli`, `ai-swarm`) live in `tmux/`.
 
 ## How It Works
 
@@ -10,7 +10,7 @@ cmux is the primary terminal multiplexer, replacing zellij. It's a native macOS 
 
 | File | Purpose |
 |---|---|
-| `cmux/install.sh` | Installs via `brew tap manaflow-ai/cmux && brew install --cask cmux`, symlinks CLI and config |
+| `cmux/install.sh` | Links fallback `settings.json` into `~/.config/cmux/` without overwriting cmux's managed `cmux.json` (app installed via `Brewfile` `cask 'cmux'`) |
 | `cmux/settings.json` | App settings: dark mode, automation socket, Claude Code integration, notifications |
 | `cmux/cmux.json` | Custom workspace commands (accessible via Cmd+Shift+P command palette) |
 | `cmux/aliases.zsh` | Shell functions: `ai-cli`, `claude-teams`, `cmux-swarm` |

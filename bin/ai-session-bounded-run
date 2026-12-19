@@ -1,0 +1,32 @@
+#!/usr/bin/perl
+use strict;
+use warnings;
+use POSIX qw(setsid);
+
+# Bound the entire process group, including indexer/LLM child processes.
+my $seconds = shift @ARGV;
+die "usage: ai-session-bounded-run SECONDS COMMAND [ARGS...]\n"
+    unless defined($seconds) && $seconds =~ /^\d+$/ && $seconds > 0 && @ARGV;
+my $pid = fork();
+die "fork failed: $!\n" unless defined $pid;
+if ($pid == 0) {
+    setsid() >= 0 or die "setsid failed: $!\n";
+    exec { $ARGV[0] } @ARGV;
+    die "command could not start: $!\n";
+}
+my $stop = sub {
+    my ($code) = @_;
+    kill 'TERM', -$pid;
+    sleep 1;
+    kill 'KILL', -$pid;
+    waitpid($pid, 0);
+    exit $code;
+};
+$SIG{ALRM} = sub { warn "AI session maintenance exceeded ${seconds}s\n"; $stop->(124) };
+$SIG{TERM} = sub { $stop->(143) };
+$SIG{INT} = sub { $stop->(130) };
+alarm $seconds;
+waitpid($pid, 0);
+my $result = $?;
+alarm 0;
+exit(($result & 127) ? 128 + ($result & 127) : $result >> 8);

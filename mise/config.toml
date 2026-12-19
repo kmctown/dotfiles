@@ -1,0 +1,7 @@
+[tools]
+bun = "latest"
+node = "22"
+"npm:pnpm" = "latest"
+python = "3.13"
+shellcheck = "latest"
+uv = "latest"

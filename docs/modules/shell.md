@@ -10,7 +10,9 @@ Zsh setup with oh-my-zsh, auto-loaded topic configs, and a convention-based load
 
 | File | Purpose |
 |---|---|
-| `zsh/zshrc.symlink` | Entry point (`~/.zshrc`). Discovers and loads all `*.zsh` files. |
+| `zsh/zshrc.symlink` | Interactive shell entry point (`~/.zshrc`). Discovers and loads all `*.zsh` files. |
+| `zsh/zprofile.symlink` | Login shell PATH setup (`~/.zprofile`): OrbStack, Homebrew, rbenv, `~/.local/bin` |
+| `zsh/zshenv.symlink` | Non-interactive env (`~/.zshenv`): `~/.local/bin`, CASS archive sizing, sources optional `~/.zshenv.local` |
 | `zsh/config.zsh` | History (10000 lines, shared, timestamped), terminal options, keybindings |
 | `zsh/aliases.zsh` | `reload!` (re-source zshrc), `cls`, Terraform alias |
 | `zsh/completion.zsh` | Bidirectional case-insensitive, partial-word, and substring matching; interactive menu select; pending tab insertion |

@@ -1,0 +1,16 @@
+{
+  "allowNonWorkspaceAccess": true,
+  "altScreenMode": "never",
+  "artifactReviewPolicy": "always-proceed",
+  "colorScheme": "solarized dark",
+  "effort": "high",
+  "model": "Gemini Neon (High)",
+  "orchestrator": {
+    "planner": "Gemini 4 Neon (XHigh)",
+    "executor": "Gemini 4 Neon (High)"
+  },
+  "showFeedbackSurvey": false,
+  "showTips": false,
+  "toolPermission": "always-proceed",
+  "verbosity": "high"
+}

@@ -72,6 +72,18 @@ Added a canonical dotfiles updater and macOS LaunchAgent so `compound-engineerin
 - Added `agents/install.sh` — runs `update-agent-plugins` and installs an idempotent per-user LaunchAgent (`com.dotfiles.agent-plugin-updater`, every 6 hours) logging to `~/Library/Logs/agent-plugin-updater.log`
 - Updated: `docs/modules/ai-coding.md`
 
+## 2026-12-19 — Close machine drift for fresh-Mac bootstrap
+
+Reconciled portable daily tools, runtimes, and editor/harness defaults into dotfiles while keeping private/work-specific tooling and machine-local overrides out of the public repo:
+
+- Updated `Brewfile` — added missing daily CLI tools (`jq`, `ripgrep`, `fzf`, `git-delta`, `rbenv`, `zstd`, `postgresql@18`, `libpq`, `vhs`, `ttyd`, `silicon`, `poppler`, `tesseract`, `render`, `azure-cli`), agent tools (`agent-browser`, `caam`, `franken-tts`), and daily GUI apps (`orbstack`, `cmux`, `slack`, `tailscale-app`, `granola`, `obsidian`, `figma`, `dbeaver-community`, `dropbox`, `google-chrome`, `claude`, `chatgpt`, `github`, `discord`)
+- Added `zsh/zprofile.symlink` and `zsh/zshenv.symlink` (with untracked `~/.zshenv.local` hook for machine-specific overrides)
+- Updated `git/gitconfig.symlink` (`rerere.enabled = true`) and added `git/install.sh` (`gh-stack` extension)
+- Added `mise/` (`config.toml` + `install.sh`) and `zed/` (`settings.json` + `install.sh`), updated `cmux/install.sh` and `vscode/install.sh`
+- Extended `agents/install.sh` with `ccstatusline` symlink, fresh-machine Antigravity defaults/MCP seeding, and `mcp-agent-mail` LaunchAgent; added `bin/ai-session-bounded-run` and `bin/ai-session-logrotate`
+- Removed stale `functions/_brew` (shadowed Homebrew's `_brew`) and broken `git/completion.zsh`
+- Updated `docs/modules/shell.md`, `docs/modules/cmux.md`, `docs/modules/ai-coding.md`
+
 ## Maintenance & Accretion
 
 Add a dated entry here whenever documentation is created, updated, or when a gap is identified. Each entry should describe what changed and why.

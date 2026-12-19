@@ -1,0 +1,44 @@
+#!/bin/sh
+# Size-based rotation for AI session maintenance logs (cass schedule logs,
+# cass-memory reflection logs). Rotated copies are zstd-compressed and the
+# newest $KEEP are kept per log. Open logs are skipped until the next run.
+set -u
+
+MAX_BYTES=${AI_SESSION_LOG_MAX_BYTES:-52428800}   # 50 MiB
+KEEP=${AI_SESSION_LOG_KEEP:-6}
+CASS_DATA=${CASS_DATA_DIR:-"$HOME/Library/Application Support/com.coding-agent-search.coding-agent-search"}
+[ -d "$CASS_DATA" ] || CASS_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/coding-agent-search"
+
+rotate() {
+  log=$1
+  [ -f "$log" ] || return 0
+  size=$(wc -c <"$log" | tr -d " ")
+  [ "$size" -gt "$MAX_BYTES" ] || return 0
+  if lsof -t -- "$log" >/dev/null 2>&1; then
+    echo "skip (open): $log"
+    return 0
+  fi
+  dir=$(dirname "$log")
+  base=$(basename "$log")
+  mkdir -p "$dir/archive"
+  stamp=$(date +%Y%m%d-%H%M%S)
+  dest="$dir/archive/$base.$stamp"
+  mv "$log" "$dest" && : >"$log" && chmod 600 "$log"
+  if command -v zstd >/dev/null 2>&1 && zstd -q -T0 -10 --long=27 --rm "$dest" -o "$dest.zst"; then
+    chmod 600 "$dest.zst"
+    echo "rotated: $log ($size bytes) -> $dest.zst"
+  else
+    echo "compress skipped or failed, kept uncompressed: $dest" >&2
+  fi
+  ls -1t "$dir/archive/$base".*.zst 2>/dev/null | tail -n +$((KEEP + 1)) | while IFS= read -r old; do
+    rm -f -- "$old" && echo "pruned: $old"
+  done
+}
+
+rotate "$HOME/.cass-memory/reflections/launchd.log"
+rotate "$HOME/.cass-memory/llm-calls.jsonl"
+rotate "$HOME/.cass-memory/hooks.log"
+rotate "$CASS_DATA/schedule/incremental.log"
+rotate "$CASS_DATA/schedule/nightly.log"
+rotate "$CASS_DATA/schedule/health.log"
+exit 0

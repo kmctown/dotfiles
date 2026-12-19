@@ -1,0 +1,13 @@
+# Ensure ~/.local/bin is in PATH for non-interactive and login shells
+[ -d "$HOME/.local/bin" ] && case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
+# CASS archive tuning (preserve large Codex rollouts and late prompts)
+export CASS_CODEX_MAX_SOURCE_BYTES=1073741824
+export CASS_LEXICAL_MAX_CONVERSATION_CONTENT_BYTES=2147483647
+export CASS_AUTO_REFRESH_SOURCE_SCAN_SECS="${CASS_AUTO_REFRESH_SOURCE_SCAN_SECS:-1800}"
+
+# Machine-specific non-interactive env overrides (untracked, e.g. CASS_EXCLUDE_PATHS)
+[ -r "$HOME/.zshenv.local" ] && source "$HOME/.zshenv.local"
